@@ -2,7 +2,7 @@
 
 正規スイートは `smoke.js` / `visual.js` / `enscan.js` の3本と、共通ヘルパー `util.js` です。
 ほかに、ブラウザ不要の軽量チェック `i18n.js`（Node のみ）があります。
-対象コード（`app.js` / `style.css` / `en.js` / `index.html`）は変更しません。
+対象コード（`js/` / `css/style.css` / `index.html`）は変更しません。
 
 ## 前提
 
@@ -27,7 +27,7 @@
 |---|---|---|
 | `BASE` | `http://127.0.0.1:8765/` | サーバー URL（指定は `util.js` の1か所のみ） |
 | `VISUAL_JOBS` | `2`（上限3） | visual の boot 単位の並行度 |
-| `SHOT_DIR` | `/opt/cursor/artifacts` | visual の撮影出力先 |
+| `SHOT_DIR` | `tests/artifacts` | visual の撮影出力先 |
 
 ## 各ファイルの役割と実行コマンド
 
@@ -66,7 +66,7 @@ NODE_PATH=~/workspace/tools/pwtest/node_modules node tests/enscan.js
 
 ### i18n.js — 英語訳の二重管理チェック
 
-`en.js` の辞書 D と `app.js` の `L('日本語','English')` を機械抽出し、同じ日本語キーに違う英訳が付いていないかを照合します（D-3 の再発防止）。文の部品（断片）や活用形として意図的に違うものは、テスト内の許可リスト `ALLOW` に理由つきで登録されています。許可リスト以外の食い違いがあると一覧を表示して終了コード 1 で終わります。サーバーも Playwright も不要です。
+`js/en.js` の辞書 D と `js/` 配下の `L('日本語','English')` を機械抽出し、同じ日本語キーに違う英訳が付いていないかを照合します（D-3 の再発防止）。文の部品（断片）や活用形として意図的に違うものは、テスト内の許可リスト `ALLOW` に理由つきで登録されています。許可リスト以外の食い違いがあると一覧を表示して終了コード 1 で終わります。サーバーも Playwright も不要です。
 
 ```sh
 node tests/i18n.js

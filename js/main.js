@@ -1,0 +1,32 @@
+import { $, EN, initRangeFill } from './core.js';
+import { initFeel } from './feedback.js';
+import { initIcons } from './icons.js';
+import { initLangAndDeepLinks, initNav } from './nav.js';
+import { initQuizzes } from './quizzes.js';
+import { initIntro } from './chapters/intro.js';
+import { initStage1 } from './chapters/stage1.js';
+import { initStage2 } from './chapters/stage2.js';
+import { initStage3 } from './chapters/stage3.js';
+import { initStage4 } from './chapters/stage4.js';
+import { initMyths } from './chapters/myths.js';
+import { initFakeTxGame } from './games/fake-tx.js';
+import { initMiningRaceGame } from './games/mining-race.js';
+import { initAttack51Game } from './games/attack-51.js';
+
+initRangeFill();
+if (EN) $('hIn').value = 'Hello';
+
+initNav();
+initQuizzes();
+initIntro();
+initStage1();
+initStage2();
+initStage3();
+initStage4();
+initMyths();
+initFakeTxGame();
+initMiningRaceGame();
+initAttack51Game();
+initLangAndDeepLinks();
+initFeel();
+initIcons();

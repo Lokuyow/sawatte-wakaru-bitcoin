@@ -7,7 +7,15 @@ const fs = require('fs');
 const BASE = process.env.BASE || 'http://127.0.0.1:8765/';
 const TIMEOUT = 5000; // 条件待ち・クリック等の標準 timeout (ms)
 
-const exe = ['/usr/bin/google-chrome', '/usr/bin/chromium'].find(p => fs.existsSync(p));
+const exe = [
+  process.env.CHROME_PATH,
+  '/usr/bin/google-chrome',
+  '/usr/bin/chromium',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+  'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+  'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+].filter(Boolean).find(p => fs.existsSync(p));
 
 function launchBrowser() {
   return chromium.launch({ headless: true, executablePath: exe, args: ['--no-sandbox', '--disable-dev-shm-usage'] });

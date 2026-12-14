@@ -1,8 +1,8 @@
 // i18n.js — 英語訳の二重管理チェック（D-3 再発防止）
 //
 // 英語訳は2か所で管理されている:
-//   - en.js の辞書 D（静的テキスト用。キーは日本語の原文、値は英訳）
-//   - app.js の L('日本語','English')（JS が生成するテキスト用）
+//   - js/en.js の辞書 D（静的テキスト用。キーは日本語の原文、値は英訳）
+//   - js/ 配下の L('日本語','English')（JS が生成するテキスト用）
 // 同じ日本語キーに違う英訳が付くと、画面によって用語が揺れる。
 // このテストは両者を機械抽出し、許可リスト以外の食い違いがあれば FAIL（終了コード 1）にする。
 // 実行: node tests/i18n.js（ブラウザ・サーバー不要、Node のみ）
@@ -32,9 +32,11 @@ const ALLOW = {
   '承認': ['OK'],
 };
 
-// --- en.js の辞書 D を抽出 ---
-const enSrc = fs.readFileSync(path.join(root, 'en.js'), 'utf8');
-const dStart = enSrc.indexOf('const D=') + 'const D='.length;
+// --- js/en.js の辞書 D を抽出 ---
+const enSrc = fs.readFileSync(path.join(root, 'js', 'en.js'), 'utf8');
+const dMatch = /const D\s*=\s*/.exec(enSrc);
+if (!dMatch) { console.error('FAIL: js/en.js に const D = が見つかりません'); process.exit(1); }
+const dStart = dMatch.index + dMatch[0].length;
 let depth = 0, dEnd = -1;
 for (let i = dStart; i < enSrc.length; i++) {
   if (enSrc[i] === '{') depth++;
@@ -42,18 +44,29 @@ for (let i = dStart; i < enSrc.length; i++) {
 }
 let D;
 try { D = JSON.parse(enSrc.slice(dStart, dEnd)); }
-catch (e) { console.error('FAIL: en.js の辞書 D を JSON として読めません:', e.message); process.exit(1); }
+catch (e) { console.error('FAIL: js/en.js の辞書 D を JSON として読めません:', e.message); process.exit(1); }
 
-// --- app.js の L('JA','EN') を抽出 ---
-const appSrc = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+// --- js/ 配下（en.js を除く）の L('JA','EN') を抽出 ---
+function collectJs(dir) {
+  const out = [];
+  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, ent.name);
+    if (ent.isDirectory()) out.push(...collectJs(p));
+    else if (ent.isFile() && ent.name.endsWith('.js') && path.relative(root, p).replace(/\\/g, '/') !== 'js/en.js') out.push(p);
+  }
+  return out.sort();
+}
 const re = /L\(\s*'((?:[^'\\]|\\.)*)'\s*,\s*'((?:[^'\\]|\\.)*)'\s*\)/g;
 const unq = s => s.replace(/\\'/g, "'").replace(/\\\\/g, '\\');
 const Lmap = new Map(); // JA -> [EN...]
-let m;
-while ((m = re.exec(appSrc)) !== null) {
-  const ja = unq(m[1]), en = unq(m[2]);
-  if (!Lmap.has(ja)) Lmap.set(ja, []);
-  if (!Lmap.get(ja).includes(en)) Lmap.get(ja).push(en);
+for (const file of collectJs(path.join(root, 'js'))) {
+  const src = fs.readFileSync(file, 'utf8');
+  let m;
+  while ((m = re.exec(src)) !== null) {
+    const ja = unq(m[1]), en = unq(m[2]);
+    if (!Lmap.has(ja)) Lmap.set(ja, []);
+    if (!Lmap.get(ja).includes(en)) Lmap.get(ja).push(en);
+  }
 }
 
 // --- 検査 ---
@@ -73,7 +86,7 @@ for (const [ja, ens] of Lmap) {
       // 辞書にないキーは app 専用なので単独では問題なし。
       // ただし app の中だけで同じ日本語に複数の英訳が付いていたら揺れになる
       if (allowed.includes(en)) continue;           // 許可リスト → OK
-      violations.push({ ja, dict: '(辞書になし)', app: en, kind: 'app.js 内で複数の英訳' });
+      violations.push({ ja, dict: '(辞書になし)', app: en, kind: 'js/ 内で複数の英訳' });
     }
   }
 }

@@ -37,6 +37,17 @@ python3 -m http.server 8765
 
 テストは `tests/` にあります（Playwright を使用。詳しくは `tests/README.md`）。
 
+### 主な構成
+
+- `index.html` — 各ステージ・章のマークアップ
+- `css/style.css` — スタイル定義（ライト / ダークモード対応）
+- `js/main.js` — ES Module エントリポイント
+- `js/core.js` / `js/nav.js` / `js/feedback.js` / `js/icons.js` / `js/quizzes.js` — 共通処理・ナビ・演出・クイズ
+- `js/chapters/` — 各ステージのデモ実装
+- `js/games/` — 3つのミニゲーム
+- `js/en.js` — 英語モード用の翻訳辞書と自動翻訳レイヤー
+- `sw.js` / `manifest.webmanifest` — PWA 対応
+
 ## ライセンス
 
 [CC0 1.0 Universal](LICENSE) — コード・文章・画像・SVG すべて、表示も許可取りもなしで自由に使えます。

@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const { TIMEOUT, launchBrowser, boot: utilBoot, go: utilGo, waitAnimsDone } = require('./util');
-const OUT = process.env.SHOT_DIR || '/opt/cursor/artifacts';
+const OUT = process.env.SHOT_DIR || path.join(__dirname, 'artifacts');
 fs.mkdirSync(OUT, { recursive: true });
 const JOBS = Math.max(1, Math.min(3, parseInt(process.env.VISUAL_JOBS || '2', 10) || 2));
 
